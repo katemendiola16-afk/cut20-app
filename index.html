@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Kaitlin Cut-20 Plan</title>
+  <style>
+    :root { --accent:#111; --accent2:#f5d142; --bg:#fff; --muted:#666; --card:#fafafa; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin:0; font-family: -apple-system, system-ui, Segoe UI, Roboto, Helvetica, Arial; background:var(--bg); color:#111; }
+    header { position: sticky; top: 0; z-index:9; background: linear-gradient(180deg, rgba(0,0,0,.9), rgba(0,0,0,.75)); color:white; padding:16px; }
+    header h1 { margin:0; font-size:20px; }
+    header small { color:#eee; }
+    .tabs { display:flex; gap:8px; padding:10px; background:#000; position:sticky; top:64px; z-index:8; }
+    .tab { flex:1; text-align:center; padding:10px; border-radius:8px; color:#000; background:var(--accent2); font-weight:600; }
+    .tab[aria-selected="true"] { background:white; border:2px solid var(--accent2); }
+    main { padding:14px; max-width:860px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid #eee; border-radius:12px; padding:14px; margin:10px 0; }
+    h2 { margin:.5rem 0; font-size:18px; }
+    h3 { margin:.4rem 0; font-size:16px; }
+    .grid { display:grid; grid-template-columns: repeat(2, 1fr); gap:8px; }
+    .btn { display:inline-block; padding:10px 14px; border-radius:10px; border:2px solid var(--accent); font-weight:700; cursor:pointer; }
+    .btn.primary { background:var(--accent2); border-color:#000; }
+    .pill { display:inline-block; padding:4px 8px; border-radius:999px; background:#000; color:var(--accent2); font-size:12px; font-weight:700; }
+    .tiny { font-size:12px; color:var(--muted); }
+    label.chk { display:flex; align-items:center; gap:10px; padding:10px 8px; background:#fff; border:1px solid #eee; border-radius:10px; margin:6px 0; }
+    input[type="checkbox"] { width:20px; height:20px; }
+    .table { width:100%; border-collapse: collapse; font-size:14px; }
+    .table th, .table td { border:1px solid #eee; padding:8px; vertical-align:top; }
+    .progressbar { height:10px; background:#eee; border-radius:999px; overflow:hidden; }
+    .progressbar > div { height:100%; background:var(--accent2); width:0; transition: width .3s; }
+    .spaced { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .num { font-variant-numeric: tabular-nums; }
+    .center { text-align:center; }
+    .sticky-footer { position: sticky; bottom:0; padding:10px; background:#fff; border-top:1px solid #eee; }
+    @media (max-width:640px){ .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Cut‑20: Kaitlin’s Plan <span class="pill">Oct 24 → Nov 30</span></h1>
+    <small>Calories: ~1,350 · Protein 135g · Carbs 120g · Fat 37g</small>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab" id="tab-plan" aria-controls="view-plan" aria-selected="true">Plan</button>
+    <button class="tab" id="tab-tracker" aria-controls="view-tracker" aria-selected="false">Tracker</button>
+    <button class="tab" id="tab-grocery" aria-controls="view-grocery" aria-selected="false">Grocery</button>
+    <button class="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false">Settings</button>
+  </nav>
+
+  <main>
+    <section id="view-plan" role="region">
+      <div class="card">
+        <h2>Daily Structure</h2>
+        <div class="grid">
+          <div>
+            <ul class="tiny">
+              <li>7–8 AM Breakfast</li>
+              <li>11 AM Snack</li>
+              <li>1 PM Lunch</li>
+              <li>4 PM Snack</li>
+              <li>7 PM Dinner</li>
+            </ul>
+          </div>
+          <div>
+            <ul class="tiny">
+              <li>2.5 L water</li>
+              <li>8–10k steps</li>
+              <li>3× strength + 3× cardio / wk</li>
+              <li>No liquid calories</li>
+              <li>Sleep 7–8 hr</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div id="menu-cards"></div>
+    </section>
+
+    <section id="view-tracker" role="region" hidden>
+      <div class="card">
+        <h2>Progress</h2>
+        <div class="spaced">
+          <div>Start <b class="num" id="start-wt">150</b> lb</div>
+          <div>Goal <b class="num" id="goal-wt">115</b> lb</div>
+          <div>Today <input id="today-weight" type="number" inputmode="decimal" step="0.1" placeholder="lb" style="width:90px"> <button class="btn" id="save-wt">Save</button></div>
+        </div>
+        <div class="progressbar" style="margin-top:8px;"><div id="progress-fill"></div></div>
+        <div class="tiny" id="progress-text" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="card">
+        <h3>Daily Checkboxes</h3>
+        <div id="days"></div>
+      </div>
+
+      <div class="card">
+        <h3>Weight Log</h3>
+        <table class="table" id="weight-table">
+          <thead><tr><th>Date</th><th>Weight (lb)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-grocery" role="region" hidden>
+      <div class="card">
+        <h2>Weekly Grocery Checklist</h2>
+        <div id="grocery-list" class="grid"></div>
+        <div class="sticky-footer center">
+          <button class="btn" id="reset-grocery">Uncheck all</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-settings" role="region" hidden>
+      <div class="card">
+        <h2>Settings</h2>
+        <div class="grid">
+          <label>Start Weight <input id="set-start" type="number" value="150" /></label>
+          <label>Goal Weight <input id="set-goal" type="number" value="115" /></label>
+        </div>
+        <p class="tiny">Your data is saved on-device (localStorage). No login required.</p>
+        <button class="btn primary" id="save-settings">Save</button>
+        <button class="btn" id="export-data">Export data</button>
+        <input type="file" id="import-file" style="display:none" />
+        <button class="btn" id="import-data">Import data</button>
+        <div class="tiny" id="io-status"></div>
+      </div>
+      <div class="card">
+        <b>Install as an App:</b>
+        <p class="tiny">iPhone Safari → Share → <i>Add to Home Screen</i>. Android Chrome → ⋮ → <i>Install app</i>.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ----- Data -----
+    const plan = [
+      { day: "Day 1", items: [
+        "Greek yogurt (1 cup 2%) + ½ cup blueberries + 1 Tbsp chia",
+        "Turkey wrap + side salad (olive oil & vinegar)",
+        "Protein shake + kiwi",
+        "Salmon + asparagus + ½ cup quinoa"
+      ]},
+      { day: "Day 2", items: [
+        "Omelet (2 whole + 2 whites) + spinach/mushroom + 1 toast",
+        "Tuna salad over mixed greens + 6 crackers",
+        "Cucumber + hummus",
+        "Chicken stir-fry (broccoli, peppers, 1 tsp oil, low-sodium sauce)"
+      ]},
+      { day: "Day 3", items: [
+        "Protein overnight oats (½ cup oats, almond milk, 1 scoop protein, cinnamon)",
+        "Shrimp taco bowl (5 oz shrimp, cabbage, ½ cup black beans, salsa)",
+        "Edamame (¾ cup)",
+        "Turkey meatballs + zucchini noodles + tomato sauce"
+      ]},
+      { day: "Day 4", items: [
+        "Cottage cheese (1 cup) + pineapple + 1 Tbsp seeds",
+        "Lentil soup (2 cups) + side salad",
+        "String cheese + pear",
+        "White fish + green beans + mashed cauliflower"
+      ]},
+      { day: "Day 5", items: [
+        "Avocado toast (½ avocado, 1 slice bread) + 2 eggs",
+        "Chicken bowl (4 oz chicken, 1 cup veggies, ½ cup rice)",
+        "Protein bar (<8 g sugar)",
+        "Lean steak + salad + ½ cup sweet potato"
+      ]},
+      { day: "Day 6", items: [
+        "Berry smoothie (protein powder, spinach, berries, almond milk)",
+        "Turkey lettuce wraps + side carrots",
+        "Greek yogurt + 1 Tbsp nuts",
+        "Baked cod + roasted Brussels sprouts + ½ cup farro"
+      ]},
+      { day: "Day 7", items: [
+        "Scrambled eggs + veggies + 1 toast",
+        "Chickpea salad + lemon vinaigrette",
+        "Apple + 1 Tbsp peanut butter",
+        "Grilled chicken + broccoli + ½ cup rice"
+      ]},
+    ];
+
+    const grocery = {
+      Proteins: ["Chicken breast","Salmon","Lean beef","Eggs","Greek yogurt","Cottage cheese","Tuna","Shrimp","Turkey","Tofu/tempeh","Protein powder","Edamame","Beans/lentils"],
+      Carbs: ["Oats","Rice","Quinoa","Sweet potatoes","Berries","Apples/Bananas","Whole‑grain bread","High‑fiber cereal","Farro","Crackers"],
+      Veggies: ["Spinach","Mixed greens","Broccoli","Peppers","Onions","Zucchini","Asparagus","Cauliflower","Brussels sprouts","Cucumber","Tomatoes","Cabbage slaw","Green beans","Mushrooms"],
+      Fats: ["Olive oil","Avocado","Almonds/walnuts","Flax","Chia","Pumpkin seeds","Peanut butter"],
+      Extras: ["Salsa","Tomato sauce","Low‑sodium broth","Vinegar","Lemon/Lime","Herbs & spices","Tea/Coffee"]
+    };
+
+    // ----- Helpers -----
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+    const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const load = (k, d) => JSON.parse(localStorage.getItem(k) || JSON.stringify(d));
+
+    // Tabs
+    $$(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        $$(".tab").forEach(b => b.setAttribute("aria-selected","false"));
+        btn.setAttribute("aria-selected","true");
+        const id = btn.id.replace("tab","view");
+        $$("main > section").forEach(s => s.hidden = true);
+        $("#"+id).hidden = false;
+      });
+    });
+
+    // Render plan cards with checkboxes
+    const menuWrap = $("#menu-cards");
+    plan.forEach((d, idx) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = "<h2>"+d.day+"</h2>" + d.items.map((it,i)=>"<label class='chk'><input type='checkbox' data-type='meal' data-day='"+(idx+1)+"' data-item='"+i+"'> <span>"+it+"</span></label>").join("");
+      menuWrap.appendChild(card);
+    });
+
+    // Grocery checklist
+    const groWrap = $("#grocery-list");
+    Object.entries(grocery).forEach(([cat, items]) => {
+      const col = document.createElement("div");
+      col.className = "card";
+      col.innerHTML = "<h3>"+cat+"</h3>" + items.map((it,i)=>"<label class='chk tiny'><input type='checkbox' data-type='grocery' data-cat='"+cat+"' data-item='"+i+"'> "+it+"</label>").join("");
+      groWrap.appendChild(col);
+    });
+    $("#reset-grocery").addEventListener("click", () => {
+      $$("input[data-type='grocery']").forEach(cb => { cb.checked = false; persistCheckbox(cb); });
+    });
+
+    // Date range Oct 24 → Nov 30, 2025
+    const startDate = new Date("2025-10-24");
+    const endDate = new Date("2025-11-30");
+    const dayMs = 86400000;
+    const daysArr = [];
+    for (let t = new Date(startDate); t <= endDate; t = new Date(t.getTime()+dayMs)) {
+      daysArr.push(new Date(t));
+    }
+
+    // Daily checkboxes per date
+    const daysEl = $("#days");
+    daysArr.forEach((d) => {
+      const id = d.toISOString().slice(0,10);
+      const wrap = document.createElement("div");
+      wrap.className = "card";
+      wrap.innerHTML = "<b>"+id+"</b>" +
+        ["Water 2.5L","8–10k steps","Calories on target","Strength/Cardio","All meals logged"].map((label,i)=>
+          "<label class='chk tiny'><input type='checkbox' data-type='daily' data-date='"+id+"' data-item='"+i+"'> "+label+"</label>"
+        ).join("");
+      daysEl.appendChild(wrap);
+    });
+
+    // Weight log
+    const wtTable = $("#weight-table tbody");
+    function renderWeights() {
+      const data = load("weights", []);
+      wtTable.innerHTML = data.map(row => "<tr><td>"+row.date+"</td><td>"+row.wt+"</td></tr>").join("");
+    }
+    renderWeights();
+
+    $("#save-wt").addEventListener("click", () => {
+      const v = $("#today-weight").value;
+      if(!v) return;
+      const data = load("weights", []);
+      const today = new Date().toISOString().slice(0,10);
+      data.unshift({date: today, wt: Number(v)});
+      save("weights", data);
+      $("#today-weight").value = "";
+      renderWeights();
+      updateProgress();
+    });
+
+    // Start/Goal settings
+    function loadSettings() {
+      const s = load("settings", {start:150, goal:115});
+      $("#start-wt").textContent = s.start;
+      $("#goal-wt").textContent = s.goal;
+      $("#set-start").value = s.start;
+      $("#set-goal").value = s.goal;
+    }
+    function saveSettings() {
+      const s = {start: Number($("#set-start").value||150), goal: Number($("#set-goal").value||115)};
+      save("settings", s);
+      loadSettings();
+      updateProgress();
+      $("#io-status").textContent = "Saved.";
+      setTimeout(()=>$("#io-status").textContent="", 1500);
+    }
+    $("#save-settings").addEventListener("click", saveSettings);
+    loadSettings();
+
+    // Export/Import
+    $("#export-data").addEventListener("click", () => {
+      const payload = {
+        settings: load("settings", {}),
+        weights: load("weights", []),
+        checks: load("checks", {}),
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "cut20_data_backup.json";
+      a.click();
+    });
+    $("#import-data").addEventListener("click", () => $("#import-file").click());
+    $("#import-file").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if(!file) return;
+      const text = await file.text();
+      try {
+        const data = JSON.parse(text);
+        if(data.settings) save("settings", data.settings);
+        if(data.weights) save("weights", data.weights);
+        if(data.checks) save("checks", data.checks);
+        loadSettings(); renderWeights(); restoreCheckboxes(); updateProgress();
+        $("#io-status").textContent = "Imported.";
+      } catch(err) {
+        $("#io-status").textContent = "Import failed.";
+      }
+      setTimeout(()=>$("#io-status").textContent="", 2000);
+    });
+
+    // Persist checkboxes
+    function persistCheckbox(cb){
+      const state = load("checks", {});
+      const key = cb.dataset.type + "|" + (cb.dataset.date || cb.dataset.day) + "|" + (cb.dataset.item || cb.dataset.cat);
+      state[key] = cb.checked ? 1 : 0;
+      save("checks", state);
+      updateProgress();
+    }
+    function restoreCheckboxes(){
+      const state = load("checks", {});
+      $$("input[type='checkbox']").forEach(cb => {
+        const key = cb.dataset.type + "|" + (cb.dataset.date || cb.dataset.day) + "|" + (cb.dataset.item || cb.dataset.cat);
+        if(state[key] !== undefined){ cb.checked = !!state[key]; }
+      });
+    }
+    document.addEventListener("change", (e) => {
+      if(e.target && e.target.matches("input[type='checkbox']")) persistCheckbox(e.target);
+    });
+    restoreCheckboxes();
+
+    // Progress calc
+    function updateProgress(){
+      const s = load("settings", {start:150, goal:115});
+      const weights = load("weights", []);
+      const latest = weights[0]?.wt || s.start;
+      const total = s.start - s.goal;
+      const done = s.start - latest;
+      const pct = Math.max(0, Math.min(100, Math.round((done/total)*100)));
+      document.getElementById("progress-fill").style.width = pct + "%";
+      document.getElementById("progress-text").textContent = `${done.toFixed(1)} lb lost of ${total} lb goal (${pct}%)`;
+    }
+    updateProgress();
+
+    // Register Service Worker
+    if('serviceWorker' in navigator){
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js');
+      });
+    }
+  </script>
+</body>
+</html>
